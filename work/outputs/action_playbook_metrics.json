@@ -1,0 +1,85 @@
+{
+  "warehouse_release": "v20260703",
+  "decision_window": [
+    "2026-03-01",
+    "2026-03-21"
+  ],
+  "evaluation_outcome_window": [
+    "2026-03-22",
+    "2026-03-31"
+  ],
+  "decision_min_impressions": 120,
+  "outcome_min_impressions": 60,
+  "rule_low_ctr_fraction_of_band_median": 0.5,
+  "decision_eligible_pages": 41667,
+  "ranked_pages": 15051,
+  "position_benchmarks_all_decision_pages": [
+    {
+      "position_band": ">3–5",
+      "n": 15617,
+      "median_page_ctr_pct": 0.246305
+    },
+    {
+      "position_band": ">5–7",
+      "n": 13404,
+      "median_page_ctr_pct": 0.18018
+    },
+    {
+      "position_band": ">7–10",
+      "n": 12646,
+      "median_page_ctr_pct": 0.165085
+    }
+  ],
+  "actions": {
+    "monitor_exposure_coverage": {
+      "Full queue": 933,
+      "Top 20": 0
+    },
+    "check_spike_before_editing": {
+      "Full queue": 240,
+      "Top 20": 4
+    },
+    "check_narrower_position_peers": {
+      "Full queue": 1286,
+      "Top 20": 1
+    },
+    "review_search_snippet": {
+      "Full queue": 12592,
+      "Top 20": 15
+    }
+  },
+  "evaluation": {
+    "design": "client-group holdout within March; peer benchmarks fit on training clients only",
+    "random_seed": 42,
+    "cohort": {
+      "Split": "Grouped clients",
+      "Train clients": 27,
+      "Test clients": 10,
+      "Shared clients": 0,
+      "Test candidates": 6001,
+      "Test measured": 1952
+    },
+    "rankings": [
+      {
+        "Split": "Grouped clients",
+        "Ranking": "ML-07 rule",
+        "Pos. base rate": 0.733094262295082,
+        "AP (measurable)": 0.7292918021773718,
+        "Confirmed / 20": 11,
+        "Measured / 20": 13,
+        "Confirmed / 50": 31,
+        "Measured / 50": 34
+      },
+      {
+        "Split": "Grouped clients",
+        "Ranking": "Logistic regression",
+        "Pos. base rate": 0.733094262295082,
+        "AP (measurable)": 0.7957255701187311,
+        "Confirmed / 20": 11,
+        "Measured / 20": 13,
+        "Confirmed / 50": 15,
+        "Measured / 50": 19
+      }
+    ]
+  }
+}
