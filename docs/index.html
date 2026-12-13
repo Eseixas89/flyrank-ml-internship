@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A client-held-out study of editorial CTR triage comparing a position-adjusted rule with logistic regression.">
+  <meta name="citation_title" content="Prioritizing Persistent Low-CTR Pages for Editorial Review">
+  <meta name="citation_author" content="Seixas, Eduardo">
+  <link rel="canonical" href="https://eseixas89.github.io/flyrank-ml-internship/">
+  <title>Prioritizing Persistent Low-CTR Pages for Editorial Review | Eduardo Seixas</title>
+  <style>
+    :root { color-scheme: light; --ink: #172e2e; --body: #263a3b; --muted: #506261; --teal: #175f50; --rule: #cfdad3; --soft: #eaf2ea; --paper: #fbfaf5; }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.2rem; }
+    body { margin: 0; background: var(--paper); color: var(--body); font: 1.05rem/1.67 system-ui, sans-serif; }
+    a { color: var(--teal); text-underline-offset: .18em; }
+    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid #a75132; outline-offset: 4px; }
+    .skip { position: absolute; top: .5rem; left: 1rem; padding: .6rem 1rem; color: var(--ink); background: #fff; transform: translateY(-160%); }
+    .skip:focus { transform: translateY(0); }
+    .cover { background: #e7efe5; border-bottom: 1px solid var(--rule); }
+    .cover-inner, .layout, .footer-inner { max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.15rem, 4vw, 4rem); }
+    .cover-inner { padding-block: clamp(2.8rem, 8vw, 6rem) clamp(2rem, 5vw, 3.8rem); }
+    .kicker { margin: 0 0 1rem; color: var(--teal); font-size: .82rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    h1, h2 { color: var(--ink); font-family: Georgia, serif; font-weight: 600; }
+    h1 { max-width: 19ch; margin: 0; font-size: clamp(2.45rem, 6.4vw, 5.8rem); line-height: 1.02; letter-spacing: -.047em; }
+    h2 { margin: 0 0 .65rem; font-size: clamp(1.85rem, 3.3vw, 2.65rem); line-height: 1.13; letter-spacing: -.028em; }
+    h3 { margin: 1.25rem 0 .45rem; color: var(--ink); font-size: 1.06rem; }
+    .byline { display: flex; flex-wrap: wrap; gap: .3rem 1.35rem; margin: 1.6rem 0 0; font-size: .96rem; }
+    .byline span { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 48rem); gap: clamp(1.6rem, 5vw, 5rem); align-items: start; }
+    .toc { position: sticky; top: 2rem; padding-block: 2.75rem; font-size: .88rem; }
+    .toc p { margin: 0 0 .55rem; font-weight: 700; color: var(--ink); }
+    .toc ul { list-style: none; padding: 0 0 0 .85rem; margin: 0; border-inline-start: 1px solid var(--rule); }
+    .toc li { margin: .32rem 0; }
+    main { padding-block: 2.75rem 3.5rem; min-width: 0; }
+    section + section { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 2.25rem; }
+    p { margin: .65rem 0 .95rem; max-width: 73ch; }
+    .abstract p { font-family: Georgia, serif; font-size: clamp(1.12rem, 2.2vw, 1.38rem); line-height: 1.57; }
+    figure { margin: 1.5rem 0; padding: clamp(.8rem, 2.4vw, 1.4rem); background: #fff; border: 1px solid var(--rule); border-radius: .55rem; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
+    .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+    table { min-width: 31rem; width: 100%; border-collapse: collapse; font-size: .91rem; font-variant-numeric: tabular-nums; line-height: 1.45; }
+    caption { text-align: left; font-weight: 700; color: var(--ink); margin-bottom: .5rem; }
+    th, td { border-bottom: 1px solid var(--rule); padding: .57rem .64rem; text-align: left; vertical-align: top; }
+    thead { background: var(--soft); }
+    .ctr-chart { display: grid; gap: .75rem; font-size: .88rem; }
+    .chart-row { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 4rem; gap: .55rem; align-items: center; }
+    .chart-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .track { display: block; background: #e9efeb; height: .68rem; border-radius: .3rem; }
+    .bar { width: var(--width); background: #176453; height: 100%; display: block; border-radius: .3rem; }
+    .decision { padding: .9rem 1.05rem; background: var(--soft); border-inline-start: .24rem solid var(--teal); }
+    .sources { padding-inline-start: 1.3rem; }
+    .sources li { margin-block: .4rem; }
+    code { font-size: .86em; overflow-wrap: anywhere; }
+    footer { border-top: 1px solid var(--rule); }
+    .footer-inner { padding-block: 1rem; font-size: .87rem; color: var(--muted); }
+    @media (max-width: 48rem) {
+      .layout { display: block; }
+      .toc { position: static; padding-block: 1.05rem; border-bottom: 1px solid var(--rule); }
+      .toc ul { display: flex; flex-wrap: wrap; gap: .15rem .95rem; padding: 0; border: 0; }
+      main { padding-top: 1.7rem; }
+      section + section { margin-top: 1.85rem; padding-top: 1.65rem; }
+    }
+    @media print { .toc, .skip, footer { display: none; } .layout { display: block; } .cover { background: white; } .cover-inner { padding-block: 0 1.5rem; } main { padding-top: 1rem; } figure, table { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the paper</a>
+<header class="cover">
+  <div class="cover-inner">
+    <p class="kicker">FlyRank ML Internship · Capstone</p>
+    <h1>Prioritizing Persistent Low-CTR Pages for Editorial Review</h1>
+    <p class="byline"><strong>Eduardo Seixas</strong> <span>March 2026 warehouse study</span></p>
+  </div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li><a href="#abstract">Abstract</a></li><li><a href="#introduction">Introduction</a></li>
+      <li><a href="#data">Data</a></li><li><a href="#methodology">Methodology</a></li>
+      <li><a href="#results">Results</a></li><li><a href="#limitations">Limitations</a></li>
+      <li><a href="#recommendations">Recommendations</a></li><li><a href="#reproducibility">Reproducibility</a></li>
+      <li><a href="#credit">Data credit</a></li>
+    </ul>
+  </nav>
+  <main id="main">
+    <article aria-label="Capstone paper">
+      <section id="abstract" class="abstract" aria-labelledby="abstract-title">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>Can a learned ranker help an editor prioritize visible pages with persistently low search click-through rates? I used the March 2026 partition of the FlyRank internship warehouse, containing 9,841,378 daily page records before filtering. I compared a position-adjusted CTR-gap rule with logistic regression on the same flagged pages from clients held out of training. At 20 slots both methods confirmed 11 persistent cases, while at 50 slots the rule confirmed 31 and logistic regression confirmed 15, with different follow-up coverage. The results support retaining the rule as the triage baseline for this short-window pilot.</p>
+      </section>
+      <section id="introduction">
+        <h2>Introduction</h2>
+        <p>An SEO editor with 20 review slots needs to know which pages to inspect first. A visible page with few clicks may warrant a closer look, but expected click-through rate (CTR) varies with search position and can change with the mix of queries reaching a page.</p>
+        <p>I tested whether a simple model could improve the order of a position-adjusted editorial queue. The target was persistent low CTR in a later observation window. That outcome can help guide review without requiring the score to diagnose the underlying issue.</p>
+      </section>
+      <section id="data">
+        <h2>Data</h2>
+        <p>The FlyRank pseudonymized warehouse release <code>v20260703</code> contains 78,835,655 rows in its daily performance fact table. This study used <strong>only the March 2026 partition</strong> of <code>fact_content_daily_performance</code>. It contains 9,841,378 client–page–day records and 3,611,061 with Search Console availability set to true. The grain check found zero duplicate keys.</p>
+        <p>The decision window was March 1–21 and the outcome window March 22–31. I excluded unavailable Search Console rows and negative counts. Decision eligibility required at least 120 impressions and impression-weighted average position above 3 through 10. The decision cohort contained 41,667 pages, of which 15,051 entered the full retrospective queue. I used no Analytics or query-level fields. June was outside this experiment.</p>
+      </section>
+      <section id="methodology">
+        <h2>Methodology</h2>
+        <p><strong>Reference and baseline.</strong> I used median page CTR within average-position bands above 3 through 5, above 5 through 7, and above 7 through 10. The queue admitted pages below half the relevant median. The rule ranked them by impressions multiplied by the gap to the full median, with CTR expressed as a fraction.</p>
+        <p><strong>Model.</strong> Standardized, L2-regularized logistic regression reranked exactly the same candidates using five decision-window features: log impressions, CTR, impression-weighted average position, days with impressions, and the share of exposure days with zero clicks. Reference medians, scaling, and model fitting used only training clients. Identifiers were used for grouping and tie-breaking.</p>
+        <p><strong>Outcome.</strong> A page was measurable if the later window had at least 60 impressions, average position remained above 3 through 10, and position changed by at most one. A measurable outcome was positive when later CTR was below half the frozen decision-band reference. Later observations did not determine queue inclusion or rank. They supplied the training label and evaluation coverage.</p>
+        <p><strong>Validation.</strong> A group split with seed 42 reserved 10 clients for testing and used 27 for training. There was no overlap. I locked each top-K list before checking outcomes and counted confirmed positives per available review slot. Average precision (AP) was calculated only among candidates with measurable outcomes and is reported with their prevalence.</p>
+        <p><strong>Leakage checks.</strong> The five model inputs were restricted to dates through March 21. Future CTR, future position, product flags, and the comparator score were excluded from the model inputs. The separate data-contract exercise showed how an outcome-derived column could inflate ROC AUC from 0.807 to 1.000. That contaminated result was discarded.</p>
+      </section>
+      <section id="results">
+        <h2>Results</h2>
+        <p class="decision"><strong>Editorial decision.</strong> Keep the rule as the pilot ordering. It tied logistic regression at the 20-slot budget and confirmed more cases at 50 slots.</p>
+        <figure>
+          <img src="paper-assets/ctr_review_yield.svg" width="634" height="216" alt="Top 20: both methods confirmed 11 cases, with 7 unknown each. Top 50: the rule confirmed 31 cases with 16 unknown; logistic regression confirmed 15 with 31 unknown.">
+          <figcaption><strong>Figure 1.</strong> Confirmed, measured negative, and unknown outcomes across both budgets. Unknown cases use a review slot and remain distinct from confirmed negatives.</figcaption>
+        </figure>
+        <div class="table-wrap" role="region" aria-label="Held-out ranking comparison" tabindex="0">
+          <table>
+            <caption>Same candidates, same clients, same cutoff</caption>
+            <thead><tr><th scope="col">Ranking</th><th scope="col">Confirmed / measured at 20</th><th scope="col">Confirmed / measured at 50</th><th scope="col">AP among measurable outcomes</th></tr></thead>
+            <tbody><tr><th scope="row">CTR-gap rule</th><td>11 / 13</td><td>31 / 34</td><td>0.729</td></tr><tr><th scope="row">Logistic regression</th><td>11 / 13</td><td>15 / 19</td><td>0.796</td></tr></tbody>
+          </table>
+        </div>
+        <p>Only 1,952 of the 6,001 held-out candidates had measurable outcomes. Their positive base rate was 0.733. Logistic regression ranked those measurable cases better by AP, but its top 50 contained fewer measurable pages and fewer confirmed positives. Two of its highest-ranked confirmed errors began well below the cutoff and later moved clearly above it; a third finished just above the cutoff.</p>
+        <figure>
+          <div class="ctr-chart" role="img" aria-label="Median page CTR by position band. Above 3 through 5: 0.246 percent, n 15,617. Above 5 through 7: 0.180 percent, n 13,404. Above 7 through 10: 0.165 percent, n 12,646.">
+            <div class="chart-row"><span>&gt;3–5</span><span class="track"><span class="bar" style="--width:82.1%"></span></span><strong>0.246%</strong></div>
+            <div class="chart-row"><span>&gt;5–7</span><span class="track"><span class="bar" style="--width:60.1%"></span></span><strong>0.180%</strong></div>
+            <div class="chart-row"><span>&gt;7–10</span><span class="track"><span class="bar" style="--width:55.0%"></span></span><strong>0.165%</strong></div>
+          </div>
+          <figcaption><strong>Figure 2.</strong> Descriptive medians for all 41,667 decision-eligible pages. The position bands contain 15,617, 13,404 and 12,646 pages in order. Bar scale runs from 0 to 0.300% CTR. Evaluation medians were estimated separately on training clients.</figcaption>
+        </figure>
+      </section>
+      <section id="limitations">
+        <h2>Limitations</h2>
+        <p>This is a short-window retrospective study on clients held out within one calendar month. It leaves validation on later months and paired 90-day windows open. Results among measurable candidates are conditional on adequate later impressions and comparable rank. Search intent, competitive changes, spikes in exposure, and reporting gaps can all affect a measured CTR shortfall.</p>
+        <p>The March data capture observations rather than interventions. A confirmed case is a page with persistent low CTR. Estimating the effect of a snippet change or refresh would require an intervention study with a comparable untreated group or another credible design.</p>
+      </section>
+      <section id="recommendations">
+        <h2>Ranked recommendations</h2>
+        <ol class="sources">
+          <li><strong>Start with the first 20 rule-ranked pages.</strong> Hold pages with fewer than 14 exposure days for a reporting check.</li>
+          <li><strong>Check exposure spikes and position comparability.</strong> Investigate cases where one day supplied at least 35% of impressions. Use closer position peers for pages averaging above position 9.</li>
+          <li><strong>Review the live snippet and search intent.</strong> Route sustained low-CTR cases to an editor. Check CMS history before proposing a substantive refresh for genuinely outdated content.</li>
+          <li><strong>Measure review yield and coverage.</strong> Log confirmed cases, measured slots and editor time. Keep publishing and edits human-approved. Reconsider a learned ranker only after it improves confirmed yield on later windows with comparable coverage.</li>
+        </ol>
+        <p>The historical top 20 routed 15 cases to snippet review, four to exposure-spike checks and one to closer position comparisons. The action thresholds are pilot policies. FlyRank’s research on refresh and content age motivates the CMS history check, while its observational design leaves the effect of refreshing an individual page unresolved. <a href="https://github.com/flyrank-bih/flyrank-ml-internship-starter/blob/main/docs/flyrank-seo-research-march-2026.pdf">FlyRank research report</a></p>
+      </section>
+      <section id="reproducibility">
+        <h2>Reproducibility</h2>
+        <p>Clone the source repository and obtain authorized access to the March 2026 Parquet partition. Set <code>FLYRANK_MARCH_PARQUET</code> locally or <code>HF_TOKEN</code> as a Colab Read secret. Execute <code>work/notebooks/capstone.ipynb</code> from top to bottom. The notebook exports the private CSV locally and regenerates the aggregate metrics and review-yield figure. The recorded run used DuckDB 2.0.1, pandas 3.1.2 and scikit-learn 1.10.0.</p>
+        <ul class="sources">
+          <li><a href="https://github.com/Eseixas89/flyrank-ml-internship">Source repository</a> · <a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">Executed capstone notebook</a></li>
+          <li><a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/w03_data_contract.ipynb">Data contract</a> · <a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/w04_baseline_score.ipynb">Baseline</a> · <a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/w05_model.ipynb">Model</a> · <a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/w06_validation_audit.ipynb">Validation audit</a> · <a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/notebooks/w07_action_playbook.ipynb">Playbook</a></li>
+          <li><a href="https://github.com/Eseixas89/flyrank-ml-internship/blob/main/work/outputs/action_playbook_metrics.json">Aggregate metrics</a> · <a href="https://huggingface.co/datasets/FlyRank/internship-warehouse">Warehouse dataset card</a></li>
+        </ul>
+        <p>ChatGPT assisted with code and manuscript drafting. Executed notebooks and aggregate receipts document the analysis.</p>
+      </section>
+      <section id="credit">
+        <h2>Acknowledgments &amp; data credit</h2>
+        <p><a href="https://flyrank.ai">Built on the FlyRank ML Internship dataset</a>. Thanks to the FlyRank internship team for releasing the pseudonymized research data and providing the project materials.</p>
+      </section>
+    </article>
+  </main>
+</div>
+<footer><div class="footer-inner">Eduardo Seixas · FlyRank ML Internship capstone</div></footer>
+</body>
+</html>
