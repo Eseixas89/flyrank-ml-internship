@@ -89,12 +89,12 @@
     <article aria-label="Capstone paper">
       <section id="abstract" class="abstract" aria-labelledby="abstract-title">
         <h2 id="abstract-title">Abstract</h2>
-        <p>Can a learned ranker help an editor prioritize visible pages with persistently low search click-through rates? I used the March 2026 partition of the FlyRank internship warehouse, containing 9,841,378 daily page records before filtering. I compared a position-adjusted CTR-gap rule with logistic regression on the same flagged pages from clients held out of training. At 20 slots both methods confirmed 11 persistent cases, while at 50 slots the rule confirmed 31 and logistic regression confirmed 15, with different follow-up coverage. The results support retaining the rule as the triage baseline for this short-window pilot.</p>
+        <p>Which visible pages with persistently low search click-through rates should a FlyRank editor review first when only 20 review slots are available? This case study uses the March 2026 partition of FlyRank’s internship warehouse, which contains 9,841,378 daily page records before filtering. I compared a position-adjusted CTR-gap rule with logistic regression on the same candidate pages from clients held out of training. Both methods confirmed 11 persistent cases in the first 20 slots, while the rule confirmed 31 at 50 slots versus 15 for the model, with more measurable follow-up. For FlyRank’s content triage problem, the results support keeping the rule to prioritize human review of snippets and search intent in this short-window pilot.</p>
       </section>
       <section id="introduction">
         <h2>Introduction</h2>
-        <p>An SEO editor with 20 review slots needs to know which pages to inspect first. A visible page with few clicks may warrant a closer look, but expected click-through rate (CTR) varies with search position and can change with the mix of queries reaching a page.</p>
-        <p>I tested whether a simple model could improve the order of a position-adjusted editorial queue. The target was persistent low CTR in a later observation window. That outcome can help guide review without requiring the score to diagnose the underlying issue.</p>
+        <p>FlyRank’s CTR-fix workflow faces a practical choice: which already-visible pages deserve an editor’s time when their search results appear often but attract few clicks? With 20 review slots, an editor needs a short queue and a reason for each pick. Expected click-through rate (CTR) varies with ranking position, and an unusual mix of queries or a brief spike in impressions can make a page look like an editing opportunity.</p>
+        <p>This case study tests whether logistic regression improves the order of that queue over a rule based on position and observed CTR. The later outcome measures whether the low CTR persists while visibility and position remain comparable. The resulting queue supports a decision to inspect the live title, snippet and query intent before recommending any change.</p>
       </section>
       <section id="data">
         <h2>Data</h2>
